@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gallery — Dashiel Denrei T. Hunt</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #050810; --cyan: #00f5ff; --magenta: #ff006e; --gold: #ffd700;
+      --text: #c8d8e8; --text-dim: #6a8090;
+      --border: rgba(0,245,255,0.15);
+      --glow: 0 0 20px rgba(0,245,255,0.4);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Rajdhani', sans-serif; overflow-x: hidden; cursor: none; }
+    .cursor { position: fixed; width: 12px; height: 12px; background: var(--cyan); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); box-shadow: 0 0 15px var(--cyan); transition: width 0.2s, height 0.2s; }
+    .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid rgba(0,245,255,0.5); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: left 0.08s, top 0.08s, width 0.2s, height 0.2s; }
+    body::before { content: ''; position: fixed; inset: 0; background-image: linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px); background-size: 60px 60px; z-index: 0; pointer-events: none; }
+    body::after { content: ''; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.05) 2px, rgba(0,0,0,0.05) 4px); pointer-events: none; z-index: 999; }
+
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 20px 60px; background: rgba(5,8,16,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .nav-logo { font-family: 'Orbitron', sans-serif; font-size: 1rem; font-weight: 900; color: var(--cyan); letter-spacing: 3px; text-decoration: none; }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a { color: var(--text-dim); text-decoration: none; font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; transition: color 0.2s; position: relative; }
+    .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: var(--cyan); transition: width 0.3s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--cyan); }
+    .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+    .page-wrapper { position: relative; z-index: 1; padding: 140px 60px 80px; max-width: 1300px; margin: 0 auto; }
+
+    .page-header { margin-bottom: 50px; opacity: 0; animation: fadeUp 0.8s 0.2s forwards; }
+    .page-tag { font-family: 'Orbitron', sans-serif; font-size: 0.65rem; letter-spacing: 5px; color: var(--magenta); text-transform: uppercase; margin-bottom: 16px; }
+    .page-tag::before { content: '[ '; } .page-tag::after { content: ' ]'; }
+    .page-title { font-family: 'Orbitron', sans-serif; font-size: clamp(2rem, 5vw, 4rem); font-weight: 900; color: #fff; }
+    .page-title span { color: var(--cyan); }
+
+    /* Filter buttons */
+    .filters {
+      display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 50px;
+      opacity: 0; animation: fadeUp 0.8s 0.4s forwards;
+    }
+    .filter-btn {
+      padding: 8px 22px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.8rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+      background: transparent; color: var(--text-dim);
+      border: 1px solid var(--border);
+      clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+      cursor: pointer; transition: all 0.3s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: rgba(0,245,255,0.08); color: var(--cyan); border-color: var(--cyan);
+    }
+
+    /* Masonry-style gallery */
+    .gallery-grid {
+      columns: 3 280px; column-gap: 20px;
+      opacity: 0; animation: fadeUp 0.8s 0.6s forwards;
+    }
+    .gallery-item {
+      break-inside: avoid;
+      margin-bottom: 20px;
+      position: relative; overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      background: rgba(0,245,255,0.02);
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .gallery-item:hover { border-color: var(--cyan); box-shadow: var(--glow); }
+    .gallery-item:hover .item-overlay { opacity: 1; }
+    .gallery-item:hover .item-placeholder { filter: brightness(0.5); }
+
+    /* Placeholder visuals (since no actual images) */
+    .item-placeholder {
+      width: 100%;
+      display: flex; align-items: center; justify-content: center;
+      transition: filter 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .item-placeholder::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(-45deg, transparent, transparent 12px, rgba(255,255,255,0.02) 12px, rgba(255,255,255,0.02) 13px);
+    }
+    .placeholder-inner {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 40px 20px; gap: 10px; position: relative; z-index: 1;
+    }
+    .placeholder-icon { font-size: 3rem; }
+    .placeholder-label { font-family: 'Orbitron', sans-serif; font-size: 0.6rem; letter-spacing: 3px; color: rgba(255,255,255,0.3); text-align: center; }
+
+    /* Different heights for masonry feel */
+    .item-tall .item-placeholder { min-height: 340px; }
+    .item-medium .item-placeholder { min-height: 240px; }
+    .item-short .item-placeholder { min-height: 180px; }
+
+    /* Color themes per category */
+    .cat-web .item-placeholder { background: linear-gradient(135deg, rgba(0,245,255,0.12), rgba(0,100,120,0.1)); }
+    .cat-design .item-placeholder { background: linear-gradient(135deg, rgba(255,0,110,0.12), rgba(120,0,60,0.1)); }
+    .cat-project .item-placeholder { background: linear-gradient(135deg, rgba(255,215,0,0.12), rgba(120,90,0,0.1)); }
+    .cat-personal .item-placeholder { background: linear-gradient(135deg, rgba(100,0,255,0.12), rgba(50,0,100,0.1)); }
+
+    .item-overlay {
+      position: absolute; inset: 0;
+      background: rgba(5,8,16,0.85);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      opacity: 0; transition: opacity 0.3s;
+      padding: 20px; text-align: center;
+      z-index: 2;
+    }
+    .item-category-tag {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.6rem; letter-spacing: 4px; text-transform: uppercase;
+      color: var(--magenta); margin-bottom: 10px;
+    }
+    .item-title { font-family: 'Orbitron', sans-serif; font-size: 0.9rem; font-weight: 700; color: #fff; letter-spacing: 2px; margin-bottom: 8px; }
+    .item-desc { font-size: 0.82rem; color: var(--text-dim); line-height: 1.5; }
+    .item-corner {
+      position: absolute; bottom: 0; right: 0;
+      width: 0; height: 0;
+      border-style: solid; border-width: 0 0 24px 24px;
+      border-color: transparent transparent var(--cyan) transparent;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(5,8,16,0.96);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s;
+      backdrop-filter: blur(10px);
+    }
+    .lightbox.open { opacity: 1; pointer-events: all; }
+    .lightbox-content {
+      max-width: 700px; width: 90%; text-align: center;
+      border: 1px solid var(--border);
+      background: rgba(0,245,255,0.03);
+      padding: 60px 50px;
+      clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 30px, 100% 100%, 30px 100%, 0 calc(100% - 30px));
+    }
+    .lb-icon { font-size: 5rem; margin-bottom: 20px; display: block; }
+    .lb-tag { font-family: 'Orbitron', sans-serif; font-size: 0.65rem; letter-spacing: 4px; color: var(--magenta); margin-bottom: 12px; }
+    .lb-title { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; font-weight: 900; color: #fff; margin-bottom: 16px; }
+    .lb-desc { font-size: 1rem; color: var(--text-dim); line-height: 1.7; margin-bottom: 30px; }
+    .lb-close { background: var(--cyan); color: var(--bg); padding: 12px 30px; border: none; cursor: pointer; font-family: 'Rajdhani', sans-serif; font-size: 0.85rem; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); transition: all 0.3s; }
+    .lb-close:hover { background: #fff; box-shadow: var(--glow); }
+
+    /* Upload hint */
+    .upload-hint {
+      text-align: center; padding: 50px;
+      border: 1px dashed rgba(0,245,255,0.2);
+      margin-top: 40px;
+      opacity: 0; animation: fadeUp 0.8s 0.8s forwards;
+    }
+    .upload-hint p { font-size: 0.85rem; color: var(--text-dim); letter-spacing: 1px; }
+    .upload-hint strong { color: var(--cyan); }
+
+    footer { position: relative; z-index: 1; padding: 30px 60px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; margin-top: 60px; }
+    .footer-text { font-size: 0.8rem; color: var(--text-dim); letter-spacing: 2px; }
+    .footer-text span { color: var(--cyan); }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; } .nav-links { gap: 16px; }
+      .page-wrapper { padding: 100px 24px 60px; }
+      .gallery-grid { columns: 1; }
+      footer { padding: 24px; flex-direction: column; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <nav>
+    <a href="index.html" class="nav-logo">DDT·H</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="skills.html">Skills</a></li>
+      <li><a href="gallery.html" class="active">Gallery</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="page-header">
+      <p class="page-tag">Work & Projects</p>
+      <h1 class="page-title">MY <span>GALLERY</span></h1>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="web">Web</button>
+      <button class="filter-btn" data-filter="design">Design</button>
+      <button class="filter-btn" data-filter="project">Projects</button>
+      <button class="filter-btn" data-filter="personal">Personal</button>
+    </div>
+
+    <div class="gallery-grid" id="galleryGrid">
+
+      <div class="gallery-item item-tall cat-web" data-category="web"
+           data-title="Portfolio Website" data-desc="This very portfolio site — designed from scratch with a dark futuristic aesthetic using HTML, CSS, and JavaScript." data-icon="🌐" data-tag="Web Development">
+        <div class="item-placeholder">
+          <div class="placeholder-inner"><span class="placeholder-icon">🌐</span><span class="placeholder-label">Portfolio Website</span></div>
+        </div>
+        <div class="item-overlay">
+          <div class="item-category-tag">Web</div>
+          <div class="item-title">Portfolio Website</div>
+          <div class="item-desc">Hover to preview — click for details</div>
+        </div>
+        <div class="item-corner"></div>
+      </div>
+
+      <div class="gallery-item item-short cat-design" data-category="design"
+           data-title="Digital Poster" data-desc="A graphic design project exploring typography, color theory, and visual hierarchy." data-icon="🎨" data-tag="Graphic Design">
+        <div class="item-placeholder">
+          <div class="placeholder-inner"><span class="placeholder-icon">🎨</span><span class="placeholder-label">Digital Poster</span></div>
+        </div>
+        <div class="item-overlay">
+          <div class="item-category-tag">Design</div>
+          <div class="item-title">Digital Poster</div>
+          <div class="item-desc">Visual design exploration</div>
+        </div>
+        <div class="item-corner"></div>
+      </div>
+
+      <div class="gallery-item item-medium cat-project" data-category="project"
+           data-title="School Project" data-desc="An academic project that involved research, data analysis, and presenting findings in a clear and compelling format." data-icon="📚" data-tag="Academic">
+        <div class="item-placeholder">
+          <div class="placeholder-inner"><span class="placeholder-icon">📚</span><span class="placeholder-label">School Project</span></div>
+        </div>
+        <div class="item-overlay">
+          <div class="item-category-tag">Project</div>
+          <div class="item-title">School Project</div>
+          <div class="item-desc">Academic work & research</div>
+        </div>
+        <div class="item-corner"></div>
+      </div>
+
+      <div class="gallery-item item-medium cat-personal" data-category="personal"
+           data-title="Creative Writing" data-desc="A collection of personal stories, essays, and creative pieces that reflect my thoughts and imagination." data-icon="✍️" data-tag="Personal">
+        <div class="item-placeholder">
+          <div class="placeholder-inner"><span class="placeholder-icon">✍️</span><span class="placeholder-label">Creative Writing</span></div>
+        </div>
+        <div class="item-overlay">
+          <div class="item-category-tag">Personal</div>
+          <div class="item-title">Creative Writing</div>
+          <div class="item-desc">Stories & essays</div>
+        </div>
+        <div class="item-corner"></div>
+      </div>
+
+      <div class="gallery-item item-tall cat-web" data-category="web"
+           data-title="Web Experiment" data-desc="A CSS animation experiment exploring interactive visual effects with pure HTML and CSS." data-icon="⚡" data-tag="Web Development">
+        <div class="item-placeholder">
+          <div class="placeholder-inner"><span class="placeholder-icon">⚡</span><span class="placeholder-label">CSS Animation Experiment</span></div>
+        </div>
+        <div class="item-overlay">
+          <div class="item-category-tag">Web</div>
+          <div class="item-title">Web Experiment</div>
+          <div class="item-desc">CSS animations & effects</div>
+        </div>
+        <div class="item-corner"></div>
+      </div>
+
+      <div class="gallery-item item-short cat-design" data-category="design"
+           data-title="Logo Design" data-desc="A minimalist logo concept created using geometric shapes and careful negative space balance." data-icon="🔷" data-tag="Graphic Design">
+        <div class="item-placeholder">
+          <div class="placeholder-inner"><span class="placeholder-icon">🔷</span><span class="placeholder-label">Logo Design</span></div>
+        </div>
+        <div class="item-overlay">
+          <div class="item-category-tag">Design</div>
+          <div class="item-title">Logo Design</div>
+          <div class="item-desc">Minimalist identity work</div>
+        </div>
+        <div class="item-corner"></div>
+      </div>
+
+      <div class="gallery-item item-medium cat-project" data-category="project"
+           data-title="Group Presentation" data-desc="A collaborative project showcasing teamwork, leadership, and communication skills in a group academic setting." data-icon="🎤" data-tag="Academic">
+        <div class="item-placeholder">
+          <div class="placeholder-inner"><span class="placeholder-icon">🎤</span><span class="placeholder-label">Group Presentation</span></div>
+        </div>
+        <div class="item-overlay">
+          <div class="item-category-tag">Project</div>
+          <div class="item-title">Group Presentation</div>
+          <div class="item-desc">Teamwork & communication</div>
+        </div>
+        <div class="item-corner"></div>
+      </div>
+
+      <div class="gallery-item item-tall cat-personal" data-category="personal"
+           data-title="Photography" data-desc="A personal photography collection capturing everyday moments, architecture, and the world through my lens." data-icon="📷" data-tag="Photography">
+        <div class="item-placeholder">
+          <div class="placeholder-inner"><span class="placeholder-icon">📷</span><span class="placeholder-label">Photography</span></div>
+        </div>
+        <div class="item-overlay">
+          <div class="item-category-tag">Personal</div>
+          <div class="item-title">Photography</div>
+          <div class="item-desc">Everyday moments through my lens</div>
+        </div>
+        <div class="item-corner"></div>
+      </div>
+
+      <div class="gallery-item item-medium cat-web" data-category="web"
+           data-title="Landing Page" data-desc="A clean, responsive landing page design with smooth scroll interactions and modern layout principles." data-icon="🖥️" data-tag="Web Development">
+        <div class="item-placeholder">
+          <div class="placeholder-inner"><span class="placeholder-icon">🖥️</span><span class="placeholder-label">Landing Page</span></div>
+        </div>
+        <div class="item-overlay">
+          <div class="item-category-tag">Web</div>
+          <div class="item-title">Landing Page</div>
+          <div class="item-desc">Responsive web design</div>
+        </div>
+        <div class="item-corner"></div>
+      </div>
+
+    </div>
+
+    <div class="upload-hint">
+      <p>💡 <strong>Tip:</strong> Replace the placeholder cards with your own real images and project screenshots to personalize this gallery!</p>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <div class="lightbox-content">
+      <span class="lb-icon" id="lbIcon"></span>
+      <div class="lb-tag" id="lbTag"></div>
+      <div class="lb-title" id="lbTitle"></div>
+      <div class="lb-desc" id="lbDesc"></div>
+      <button class="lb-close" id="lbClose">✕ Close</button>
+    </div>
+  </div>
+
+  <footer>
+    <p class="footer-text">© 2025 <span>Dashiel Denrei T. Hunt</span></p>
+    <p class="footer-text">Made with <span>◈</span> passion</p>
+  </footer>
+
+  <script>
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px';
+      setTimeout(() => { ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px'; }, 80);
+    });
+
+    // Filter
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const items = document.querySelectorAll('.gallery-item');
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        items.forEach(item => {
+          if (filter === 'all' || item.dataset.category === filter) {
+            item.style.display = 'block';
+          } else {
+            item.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    // Lightbox
+    const lightbox = document.getElementById('lightbox');
+    items.forEach(item => {
+      item.addEventListener('click', () => {
+        document.getElementById('lbIcon').textContent = item.dataset.icon;
+        document.getElementById('lbTag').textContent = item.dataset.tag;
+        document.getElementById('lbTitle').textContent = item.dataset.title;
+        document.getElementById('lbDesc').textContent = item.dataset.desc;
+        lightbox.classList.add('open');
+      });
+    });
+    document.getElementById('lbClose').addEventListener('click', () => lightbox.classList.remove('open'));
+    lightbox.addEventListener('click', e => { if (e.target === lightbox) lightbox.classList.remove('open'); });
+  </script>
+</body>
+</html>

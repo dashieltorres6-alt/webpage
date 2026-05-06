@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Skills — Dashiel Denrei T. Hunt</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #050810; --bg2: #080d1a;
+      --cyan: #00f5ff; --magenta: #ff006e; --gold: #ffd700;
+      --text: #c8d8e8; --text-dim: #6a8090;
+      --border: rgba(0,245,255,0.15);
+      --glow: 0 0 20px rgba(0,245,255,0.4);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); font-family: 'Rajdhani', sans-serif; overflow-x: hidden; cursor: none; }
+    .cursor { position: fixed; width: 12px; height: 12px; background: var(--cyan); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); box-shadow: 0 0 15px var(--cyan); transition: width 0.2s, height 0.2s; }
+    .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1px solid rgba(0,245,255,0.5); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: left 0.08s, top 0.08s, width 0.2s, height 0.2s; }
+    body::before { content: ''; position: fixed; inset: 0; background-image: linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px); background-size: 60px 60px; z-index: 0; pointer-events: none; }
+    body::after { content: ''; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.05) 2px, rgba(0,0,0,0.05) 4px); pointer-events: none; z-index: 999; }
+
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 20px 60px; background: rgba(5,8,16,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+    .nav-logo { font-family: 'Orbitron', sans-serif; font-size: 1rem; font-weight: 900; color: var(--cyan); letter-spacing: 3px; text-decoration: none; }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a { color: var(--text-dim); text-decoration: none; font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; transition: color 0.2s; position: relative; }
+    .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: var(--cyan); transition: width 0.3s; }
+    .nav-links a:hover, .nav-links a.active { color: var(--cyan); }
+    .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+    .page-wrapper { position: relative; z-index: 1; padding: 140px 60px 80px; max-width: 1200px; margin: 0 auto; }
+
+    .page-header { margin-bottom: 70px; opacity: 0; animation: fadeUp 0.8s 0.2s forwards; }
+    .page-tag { font-family: 'Orbitron', sans-serif; font-size: 0.65rem; letter-spacing: 5px; color: var(--magenta); text-transform: uppercase; margin-bottom: 16px; }
+    .page-tag::before { content: '[ '; } .page-tag::after { content: ' ]'; }
+    .page-title { font-family: 'Orbitron', sans-serif; font-size: clamp(2rem, 5vw, 4rem); font-weight: 900; color: #fff; }
+    .page-title span { color: var(--cyan); }
+
+    .skills-category { margin-bottom: 60px; opacity: 0; animation: fadeUp 0.8s forwards; }
+    .skills-category:nth-child(1) { animation-delay: 0.3s; }
+    .skills-category:nth-child(2) { animation-delay: 0.5s; }
+    .skills-category:nth-child(3) { animation-delay: 0.7s; }
+    .skills-category:nth-child(4) { animation-delay: 0.9s; }
+
+    .cat-header { display: flex; align-items: center; gap: 16px; margin-bottom: 30px; }
+    .cat-icon { font-size: 1.4rem; }
+    .cat-title { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; font-weight: 700; letter-spacing: 3px; color: #fff; text-transform: uppercase; }
+    .cat-line { flex: 1; height: 1px; background: var(--border); }
+    .cat-count { font-family: 'Orbitron', sans-serif; font-size: 0.65rem; letter-spacing: 2px; color: var(--text-dim); }
+
+    /* Skill bars */
+    .skills-list { display: flex; flex-direction: column; gap: 18px; }
+    .skill-item { }
+    .skill-info { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .skill-name { font-size: 0.9rem; font-weight: 600; letter-spacing: 1px; color: var(--text); }
+    .skill-level { font-family: 'Orbitron', sans-serif; font-size: 0.65rem; letter-spacing: 2px; color: var(--cyan); }
+    .skill-bar-bg { height: 4px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden; position: relative; }
+    .skill-bar-fill {
+      height: 100%; border-radius: 2px;
+      background: linear-gradient(90deg, var(--cyan), rgba(0,245,255,0.5));
+      box-shadow: 0 0 8px rgba(0,245,255,0.4);
+      width: 0;
+      transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .skill-bar-fill.magenta { background: linear-gradient(90deg, var(--magenta), rgba(255,0,110,0.4)); box-shadow: 0 0 8px rgba(255,0,110,0.4); }
+    .skill-bar-fill.gold { background: linear-gradient(90deg, var(--gold), rgba(255,215,0,0.4)); box-shadow: 0 0 8px rgba(255,215,0,0.4); }
+
+    /* Tools grid */
+    .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; }
+    .tool-card {
+      background: rgba(0,245,255,0.03);
+      border: 1px solid var(--border);
+      padding: 20px 14px; text-align: center;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+      transition: all 0.3s;
+    }
+    .tool-card:hover { border-color: var(--cyan); background: rgba(0,245,255,0.07); transform: translateY(-3px); box-shadow: var(--glow); }
+    .tool-icon { font-size: 1.6rem; display: block; margin-bottom: 8px; }
+    .tool-name { font-size: 0.75rem; letter-spacing: 1px; text-transform: uppercase; color: var(--text-dim); }
+
+    /* Trait badges */
+    .traits-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+    .trait-card {
+      background: rgba(255,0,110,0.04);
+      border: 1px solid rgba(255,0,110,0.15);
+      padding: 24px 20px;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+      transition: all 0.3s;
+    }
+    .trait-card:hover { border-color: var(--magenta); box-shadow: 0 0 20px rgba(255,0,110,0.2); transform: translateY(-3px); }
+    .trait-icon { font-size: 1.5rem; display: block; margin-bottom: 10px; }
+    .trait-title { font-family: 'Orbitron', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 2px; color: #fff; margin-bottom: 6px; }
+    .trait-desc { font-size: 0.82rem; color: var(--text-dim); line-height: 1.5; }
+
+    footer { position: relative; z-index: 1; padding: 30px 60px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; margin-top: 40px; }
+    .footer-text { font-size: 0.8rem; color: var(--text-dim); letter-spacing: 2px; }
+    .footer-text span { color: var(--cyan); }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; } .nav-links { gap: 16px; }
+      .page-wrapper { padding: 100px 24px 60px; }
+      .tools-grid { grid-template-columns: repeat(3, 1fr); }
+      footer { padding: 24px; flex-direction: column; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <nav>
+    <a href="index.html" class="nav-logo">DDT·H</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="skills.html" class="active">Skills</a></li>
+      <li><a href="gallery.html">Gallery</a></li>
+    </ul>
+  </nav>
+
+  <div class="page-wrapper">
+    <div class="page-header">
+      <p class="page-tag">Capabilities & Knowledge</p>
+      <h1 class="page-title">MY <span>SKILLS</span></h1>
+    </div>
+
+    <div class="skills-category">
+      <div class="cat-header">
+        <span class="cat-icon">💻</span>
+        <span class="cat-title">Technical Skills</span>
+        <div class="cat-line"></div>
+        <span class="cat-count">04 skills</span>
+      </div>
+      <div class="skills-list">
+        <div class="skill-item">
+          <div class="skill-info"><span class="skill-name">HTML & CSS</span><span class="skill-level">INTERMEDIATE</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="72"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-info"><span class="skill-name">JavaScript</span><span class="skill-level">BEGINNER</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="45"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-info"><span class="skill-name">Microsoft Office</span><span class="skill-level">PROFICIENT</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="85"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-info"><span class="skill-name">Problem Solving</span><span class="skill-level">STRONG</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill" data-width="78"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="skills-category">
+      <div class="cat-header">
+        <span class="cat-icon">🎨</span>
+        <span class="cat-title">Creative Skills</span>
+        <div class="cat-line"></div>
+        <span class="cat-count">04 skills</span>
+      </div>
+      <div class="skills-list">
+        <div class="skill-item">
+          <div class="skill-info"><span class="skill-name">Visual Design</span><span class="skill-level">INTERMEDIATE</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill magenta" data-width="65"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-info"><span class="skill-name">Photo Editing</span><span class="skill-level">BEGINNER</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill magenta" data-width="50"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-info"><span class="skill-name">Creative Writing</span><span class="skill-level">PROFICIENT</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill magenta" data-width="80"></div></div>
+        </div>
+        <div class="skill-item">
+          <div class="skill-info"><span class="skill-name">Idea Generation</span><span class="skill-level">STRONG</span></div>
+          <div class="skill-bar-bg"><div class="skill-bar-fill magenta" data-width="88"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="skills-category">
+      <div class="cat-header">
+        <span class="cat-icon">🛠</span>
+        <span class="cat-title">Tools & Platforms</span>
+        <div class="cat-line"></div>
+      </div>
+      <div class="tools-grid">
+        <div class="tool-card"><span class="tool-icon">🖥️</span><span class="tool-name">VS Code</span></div>
+        <div class="tool-card"><span class="tool-icon">📊</span><span class="tool-name">Excel</span></div>
+        <div class="tool-card"><span class="tool-icon">📝</span><span class="tool-name">Word</span></div>
+        <div class="tool-card"><span class="tool-icon">📱</span><span class="tool-name">Social Media</span></div>
+        <div class="tool-card"><span class="tool-icon">🌐</span><span class="tool-name">Chrome</span></div>
+        <div class="tool-card"><span class="tool-icon">🔍</span><span class="tool-name">Research</span></div>
+        <div class="tool-card"><span class="tool-icon">🤝</span><span class="tool-name">Google Drive</span></div>
+        <div class="tool-card"><span class="tool-icon">✏️</span><span class="tool-name">Canva</span></div>
+      </div>
+    </div>
+
+    <div class="skills-category">
+      <div class="cat-header">
+        <span class="cat-icon">⚡</span>
+        <span class="cat-title">Personal Strengths</span>
+        <div class="cat-line"></div>
+      </div>
+      <div class="traits-grid">
+        <div class="trait-card">
+          <span class="trait-icon">🎯</span>
+          <div class="trait-title">Focus</div>
+          <div class="trait-desc">Ability to stay laser-focused on goals and see tasks through to completion.</div>
+        </div>
+        <div class="trait-card">
+          <span class="trait-icon">🔄</span>
+          <div class="trait-title">Adaptability</div>
+          <div class="trait-desc">Quick to learn and adjust to new environments, tools, and challenges.</div>
+        </div>
+        <div class="trait-card">
+          <span class="trait-icon">💡</span>
+          <div class="trait-title">Innovation</div>
+          <div class="trait-desc">Always thinking of new angles and creative approaches to problems.</div>
+        </div>
+        <div class="trait-card">
+          <span class="trait-icon">🤝</span>
+          <div class="trait-title">Teamwork</div>
+          <div class="trait-desc">Works well with others, contributing positively to any group environment.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p class="footer-text">© 2025 <span>Dashiel Denrei T. Hunt</span></p>
+    <p class="footer-text">Made with <span>◈</span> passion</p>
+  </footer>
+
+  <script>
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px'; cursor.style.top = e.clientY + 'px';
+      setTimeout(() => { ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px'; }, 80);
+    });
+
+    // Animate skill bars on scroll
+    const bars = document.querySelectorAll('.skill-bar-fill');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const bar = entry.target;
+          bar.style.width = bar.dataset.width + '%';
+          observer.unobserve(bar);
+        }
+      });
+    }, { threshold: 0.1 });
+    bars.forEach(bar => observer.observe(bar));
+  </script>
+</body>
+</html>
